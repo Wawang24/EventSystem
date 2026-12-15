@@ -1,25 +1,20 @@
 <?php
-
 namespace Database\Seeders;
-
+use App\Models\Event;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-
+use Illuminate\Support\Facades\Hash;
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $admin = new User(['name' => 'Admin', 'email' => 'admin@eventsystem.test', 'password' => 'Admin@12345']);
+        $admin->role = 'admin'; $admin->save();
+        $u1 = User::create(['name' => 'User One', 'email' => 'user1@eventsystem.test', 'password' => 'User1@12345']);
+        $u2 = User::create(['name' => 'User Two', 'email' => 'user2@eventsystem.test', 'password' => 'User2@12345']);
+        foreach ([$u1, $u2] as $i => $u) {
+            $u->events()->create(['title' => "Sample Event ".($i+1), 'description' => 'Seeded event',
+                'location' => 'Danao City', 'event_date' => now()->addDays(7 + $i)]);
+        }
     }
 }
